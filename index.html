@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Animated Bottom Navigation</title>
+<style>
+  :root {
+    --nav-bg: #0d0d0d;
+    --nav-padding-y: 14px;
+    --nav-padding-x: 32px;
+    --bubble-size: 64px;
+    --bubble-border: 3px;
+    --icon-size: 24px;
+    --inner-icon-size: 18px;
+    --inner-circle-size: 36px;
+    --transition: cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background: #1a1a2e;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    font-family: Arial, Helvetica, sans-serif;
+    overflow-x: hidden;
+  }
+
+  .bottom-nav {
+    position: fixed;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--nav-bg);
+    padding: var(--nav-padding-y) var(--nav-padding-x);
+    border-radius: 28px; /* half of approx height */
+    display: flex;
+    align-items: center;
+    justify-content: space-around;
+    gap: 40px;
+    min-width: 360px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+    z-index: 10;
+  }
+
+  .nav-item {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    cursor: pointer;
+    overflow: hidden;
+    color: #bbb;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .nav-item .nav-icon {
+    width: var(--icon-size);
+    height: var(--icon-size);
+    fill: currentColor;
+    transition: opacity 0.2s var(--transition);
+  }
+
+  .nav-item .label {
+    margin-top: 2px;
+    font-size: 12px;
+    color: #fff;
+    opacity: 0;
+    transition: opacity 0.2s var(--transition);
+  }
+
+  .nav-item .dot {
+    margin-top: 2px;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--accent-color);
+    opacity: 0;
+    transition: opacity 0.2s var(--transition);
+  }
+
+  .nav-item:hover .label,
+  .nav-item.active .label {
+    opacity: 1;
+  }
+
+  .nav-item.active .nav-icon {
+    visibility: hidden;
+    opacity: 0;
+  }
+
+  .nav-item.active .dot {
+    opacity: 1;
+  }
+
+  .nav-item[data-index="0"] { --accent-color: #FF8C00; }
+  .nav-item[data-index="1"] { --accent-color: #3ECFFF; }
+  .nav-item[data-index="2"] { --accent-color: #34D399; }
+  .nav-item[data-index="3"] { --accent-color: #A855F7; }
+  .nav-item[data-index="4"] { --accent-color: #60A5FA; }
+
+  .bubble {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: var(--bubble-size);
+    height: var(--bubble-size);
+    background: var(--nav-bg);
+    border: var(--bubble-border) solid #fff;
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+    transition: left 0.45s var(--transition);
+    pointer-events: none; /* allow clicks through */
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: -1; /* stay behind icons */
+  }
+
+  .bubble-inner {
+    width: var(--inner-circle-size);
+    height: var(--inner-circle-size);
+    background: var(--accent-color);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.45s var(--transition);
+  }
+
+  .bubble-inner svg {
+    width: var(--inner-icon-size);
+    height: var(--inner-icon-size);
+    fill: #fff;
+    transition: opacity 0.2s var(--transition);
+  }
+
+  .bubble.bounce {
+    animation: bounce 0.3s ease-out;
+  }
+
+  @keyframes bounce {
+    0%   { transform: translate(-50%, -50%) translateY(0); }
+    30%  { transform: translate(-50%, -50%) translateY(-8px); }
+    100% { transform: translate(-50%, -50%) translateY(0); }
+  }
+
+  /* Ripple effect */
+  .ripple {
+    position: absolute;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.4);
+    transform: scale(0);
+    animation: ripple 0.6s forwards;
+    pointer-events: none;
+  }
+
+  @keyframes ripple {
+    to {
+      transform: scale(4);
+      opacity: 0;
+    }
+  }
+</style>
+</head>
+<body>
+<nav class="bottom-nav">
+  <div class="bubble">
+    <div class="bubble-inner">
+      <svg viewBox="0 0 24 24" class="bubble-icon"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
+    </div>
+  </div>
+  <div class="nav-item active" data-index="0">
+    <svg class="nav-icon" viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
+    <span class="label">Home</span>
+    <div class="dot"></div>
+  </div>
+  <div class="nav-item" data-index="1">
+    <svg class="nav-icon" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+    <span class="label">Videos</span>
+    <div class="dot"></div>
+  </div>
+  <div class="nav-item" data-index="2">
+    <svg class="nav-icon" viewBox="0 0 24 24"><path d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z"/></svg>
+    <span class="label">Profile</span>
+    <div class="dot"></div>
+  </div>
+  <div class="nav-item" data-index="3">
+    <svg class="nav-icon" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 17h-2v-6h2v6zm0-8h-2V7h2v4z"/></svg>
+    <span class="label">About</span>
+    <div class="dot"></div>
+  </div>
+  <div class="nav-item" data-index="4">
+    <svg class="nav-icon" viewBox="0 0 24 24"><path d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1 .9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm-2 4l-8 5-8-5V6l8 5 8-5v2z"/></svg>
+    <span class="label">Contact</span>
+    <div class="dot"></div>
+  </div>
+</nav>
+<script>
+  const nav = document.querySelector('.bottom-nav');
+  const bubble = nav.querySelector('.bubble');
+  const bubbleInner = bubble.querySelector('.bubble-inner');
+  const bubbleIcon = bubbleInner.querySelector('svg path');
+
+  // Icon paths for the tabs (order matches data-index)
+  const iconPaths = [
+    'M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z', // Home
+    'M8 5v14l11-7z', // Videos
+    'M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z', // Profile
+    'M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 17h-2v-6h2v6zm0-8h-2V7h2v4z', // About
+    'M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1 .9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm-2 4l-8 5-8-5V6l8 5 8-5v2z' // Contact
+  ];
+
+  const navItems = Array.from(document.querySelectorAll('.nav-item'));
+  let activeIndex = 0;
+
+  function updateBubble(index, animate = true) {
+    const target = navItems[index];
+    const leftPos = target.offsetLeft + target.offsetWidth / 2;
+    if (!animate) {
+      bubble.style.transition = 'none';
+    } else {
+      bubble.style.transition = 'left 0.45s var(--transition)';
+    }
+    bubble.style.left = `${leftPos}px`;
+
+    // Update accent color
+    const accent = getComputedStyle(target).getPropertyValue('--accent-color').trim();
+    bubbleInner.style.background = accent;
+
+    // Update icon inside bubble
+    bubbleIcon.setAttribute('d', iconPaths[index]);
+
+    // Trigger bounce animation (reflow to restart)
+    bubble.classList.remove('bounce');
+    // Force reflow
+    void bubble.offsetWidth;
+    bubble.classList.add('bounce');
+  }
+
+  function setActive(index) {
+    if (index === activeIndex) return;
+    navItems[activeIndex].classList.remove('active');
+    navItems[index].classList.add('active');
+    activeIndex = index;
+    updateBubble(index);
+  }
+
+  // Initialize bubble position on load
+  updateBubble(activeIndex, false);
+
+  navItems.forEach((item, i) => {
+    item.addEventListener('click', (e) => {
+      // Ripple effect
+      const ripple = document.createElement('span');
+      ripple.className = 'ripple';
+      const rect = item.getBoundingClientRect();
+      const size = Math.max(rect.width, rect.height) * 2;
+      ripple.style.width = ripple.style.height = `${size}px`;
+      const x = e.clientX - rect.left - size / 2;
+      const y = e.clientY - rect.top - size / 2;
+      ripple.style.left = `${x}px`;
+      ripple.style.top = `${y}px`;
+      item.appendChild(ripple);
+      ripple.addEventListener('animationend', () => ripple.remove());
+
+      setActive(i);
+    });
+  });
+</script>
+</body>
+</html>
